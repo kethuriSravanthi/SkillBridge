@@ -341,3 +341,131 @@ Test accounts were removed from MongoDB after verification.
 - How `toPublicProfile()` protects private fields when viewing another member.
 - What `returnDocument: 'after'` and `runValidators: true` do in `findByIdAndUpdate`.
 - How React updates an array inside form state immutably (add/edit/remove skill rows).
+
+---
+
+## Phase 4: Skill Discovery
+
+### What we built
+A protected `GET /api/discovery` endpoint plus an **Explore** page with live filters and complementary match scoring.
+
+### Concepts learned
+1. **Query parameters vs request body:** `GET` requests send filters in the URL (`?search=Python&level=Advanced&complementary=true`). Axios `params` serialises an object into the query string automatically.
+2. **Safe MongoDB regexes:** a user typing `C++` would otherwise be interpreted as regex syntax. `escapeRegex()` escapes special characters before building `new RegExp(..., 'i')`.
+3. **MongoDB dot notation:** `'skillsOffered.name'` and `'skillsOffered.level'` let us query inside embedded sub-schema arrays directly.
+4. **Complementary match logic:** a candidate is a great match when they offer a skill you want (`canTeachMe`) *and* want a skill you offer (`wantToLearnFromMe`). Score = number of matching skills + a 10-point bonus for two-way complementarity; results are sorted by score.
+5. **Privacy & self-exclusion:** `_id: { $ne: currentUserId }` removes your own account; `toPublicProfile()` guarantees no email/password in results.
+6. **Debouncing in React:** `setTimeout(..., 300)` in `useEffect` with a `clearTimeout` cleanup delays the API call until typing pauses — avoiding one request per keystroke.
+7. **Controlled filters & URL params:** a single `filters` state object is merged with `...previous` on change, and `SelectField` renders an empty `"Any"` option for optional filters.
+
+### Files created / modified
+- Backend: `validators/discoveryValidator.js`, `services/discoveryService.js`, `controllers/discoveryController.js`, `routes/discoveryRoutes.js`, `app.js`.
+- Frontend: `features/skills/discoveryApi.js`, `features/skills/components/DiscoveryFilters.jsx`, `features/skills/components/UserCard.jsx`, `pages/ExplorePage.jsx`, `components/SelectField.jsx` (`emptyLabel`), `app/App.jsx`, `components/Navbar.jsx`.
+
+### Verification (via Vite proxy)
+| Test | Result |
+|---|---|
+| `GET /discovery` without token | `401` |
+| All others | `200`, self excluded, no email exposed |
+| `complementary=true` | `200`, only two-way matches |
+| `search=design&level=Expert` | `200`, correct member |
+| `skill=Rust&availability=Weekdays` | `200`, correct member |
+| `skill=C++` (regex metacharacters) | `200`, 0 results, no server error |
+| `npm run build` | Successful |
+
+---
+
+## Phase 5: Skill Exchange Requests
+
+### What we built
+An `Exchange` model (`sender`, `receiver`, `skillOffered`, `skillWanted`, `message`, `status`) with create/list/respond endpoints and a full UI (request modal + Received/Sent tabs).
+
+### Concepts learned
+1. **References between collections:** `mongoose.Schema.Types.ObjectId` with `ref: 'User'` stores a link to a user document. `.populate([{ path: 'sender', select: PUBLIC_FIELDS }])` replaces that ID with the user's public fields in one query.
+2. **Business rules belong in the service layer:** check the sender actually offers `skillOffered`, check the receiver actually offers `skillWanted`, prevent self-requests, and prevent duplicate pending requests in either direction (`$or` with reversed sender/receiver).
+3. **Authorization:** only `exchange.receiver` may respond (`403` otherwise), and only while status is `pending` (`400` otherwise).
+4. **HTTP methods:** `POST` to create, `GET` to list, `PATCH` to change part of a document (`status`).
+5. **Reusable modals:** `RequestExchangeModal` loads your own profile, pre-selects skills that match the other member's wish list, handles Escape/outside-click, and reports server validation errors with `Alert`.
+6. **Parallel requests:** `Promise.all([fetchReceivedRequests(), fetchSentRequests()])` loads both tabs at once instead of waiting sequentially.
+
+### Problem encountered and solution (real bug!)
+**Symptom:** Test 4 (self-request) was not blocked, and test 7 (real receiver accepting) returned `403`.
+
+**Cause:** `req.user._id` is a Mongoose `ObjectId`, while `req.body.receiver` is a string. `ObjectId === string` is always `false`, so `senderId === receiverId` never matched; and `exchange.receiver.toString() !== userId` was always `true`.
+
+**Correction:** Normalise both sides to strings: `senderId.toString() === receiverId` and `exchange.receiver.toString() !== userId.toString()`.
+
+**Prevention:** Never compare an `ObjectId` directly to a string with `===` — always `.toString()` both sides. Add tests for authorization boundaries, not just happy paths.
+
+### Files created / modified
+- Backend: `models/exchangeModel.js` (index + `toJSON` transform), `validators/exchangeValidator.js`, `services/exchangeService.js`, `controllers/exchangeController.js`, `routes/exchangeRoutes.js`, `app.js`.
+- Frontend: `features/exchanges/exchangeApi.js`, `components/RequestCard.jsx`, `components/RequestExchangeModal.jsx`, `pages/RequestsPage.jsx`, `pages/ExplorePage.jsx`, `pages/UserProfilePage.jsx`, `features/profile/components/ProfileView.jsx`, `app/App.jsx`, `components/Navbar.jsx`.
+
+### Verification
+10 end-to-end checks passed: send (`201`, no email in populated users), duplicate pending (`409`), unowned skill (`400`), self-request (`400`), wrong user responds (`403`), invalid action (`400`), accept (`200`), double response (`400`), reject (`200`), sent/received lists (`200`).
+
+---
+
+## Phase 6: Dashboard
+
+### What we built
+One aggregation endpoint `GET /api/dashboard` returning stats, pending received requests, accepted exchanges, and an activity timeline; plus a full dashboard UI.
+
+### Concepts learned
+1. **Aggregation in the service layer:** gather a user document and their populated exchanges with `Promise.all`, then derive counts with `.filter()` rather than storing redundant counters that can drift out of sync.
+2. **Derived activity timeline:** map exchange status changes to human-readable events (`request_sent`, `request_received`, `request_accepted`, `request_rejected`, `joined`), sort by timestamp descending, cap at 8 items.
+3. **Relative time formatting:** `formatRelativeTime()` converts an ISO date into `"just now"`, `"5 min ago"`, `"2 hr ago"`, or a local date string.
+4. **Single source of truth for UI state:** after accepting/rejecting a request from the dashboard, call `loadDashboard()` again so all stat cards and the timeline refresh together.
+5. **Deep linking with query params:** dashboard's *Message* links point to `/messages?user=<id>`, which the Messages page reads with `useSearchParams`.
+
+### Files created / modified
+- Backend: `services/dashboardService.js`, `controllers/dashboardController.js`, `routes/dashboardRoutes.js`, `app.js`.
+- Frontend: `features/dashboard/dashboardApi.js`, `lib/formatDate.js`, `pages/DashboardPage.jsx`.
+
+### Verification
+7 checks passed: `401` without token; initial stats and 1 "joined" activity; sending a request increments `pendingReceived` for Bob and `pendingSent` for Alice; populated partner has no email; accepting moves counts to `acceptedExchanges: 1` and adds "Exchange with Alice was accepted" as the latest activity. Build succeeded.
+
+---
+
+## Phase 7: Messaging
+
+### What we built
+A `Message` model (`sender`, `receiver`, `body`, `readAt`) with conversations, unread counts, read receipts, and 5-second polling.
+
+### Concepts learned
+1. **Conversations without a Conversation model:** a conversation is just all messages between two user IDs (`$or` of both directions). We group messages by partner in JavaScript using a `Map` — simpler than an aggregation pipeline at assignment scale.
+2. **Polling:** `setInterval` in `useEffect` with `clearInterval` cleanup refreshes the conversation list and active thread every 5 seconds. It approximates real-time updates without adding Socket.IO.
+3. **Read receipts:** opening a thread marks incoming messages from that partner as read via `Message.updateMany({ sender: partnerId, receiver: currentUserId, readAt: null }, { $set: { readAt: new Date() } })`; the conversation list's `unreadCount` then drops to 0.
+4. **Route ordering again:** `/conversations` must be declared before `/:partnerId`, otherwise `"conversations"` would be treated as a partner ID.
+5. **Auto-scroll & bubble alignment:** `useRef` + `scrollIntoView` on message-count change; `message.sender?.id === currentUserId` decides left vs right bubble and colour.
+6. **Responsive two-pane layout:** on mobile, either the conversation list or the active thread is shown (with a *← Back* button); on `md:` screens both are visible side by side.
+
+### Files created / modified
+- Backend: `models/messageModel.js`, `validators/messageValidator.js`, `services/messageService.js`, `controllers/messageController.js`, `routes/messageRoutes.js`, `app.js`.
+- Frontend: `features/messages/messageApi.js`, `components/ConversationList.jsx`, `components/MessageThread.jsx`, `pages/MessagesPage.jsx`, `app/App.jsx`, `components/Navbar.jsx`, `features/profile/components/ProfileView.jsx`, `pages/UserProfilePage.jsx`.
+
+### Verification
+10 checks passed: `401` no token; self-message `400`; empty body `400`; invalid receiver `400`; 3 messages `201` with no email in populated sender; Bob's conversation shows last message + `unreadCount: 2`; thread returns 3 messages in chronological order; opening thread marks incoming read (`unreadCount: 0`); invalid partner ID `400`; overlong message `400`. Build succeeded.
+
+---
+
+## Phase 8: Final Integration & Polish
+
+### What we did
+1. **Responsive mobile navigation:** replaced the desktop-only navbar with a shared `appLinks` config used by both desktop links and a mobile hamburger menu (`useState`, `aria-expanded`, `aria-controls`). Removed the unused `upcomingLinks` placeholder.
+2. **Home page polish:** removed the "once profiles are ready" placeholder copy and added the four-step journey (Create profile → Discover matches → Request a swap → Message & learn).
+3. **Documentation:** completed `README.md` with every phase checked off, the full 17-endpoint API table, discovery query params, and a step-by-step user guide; this guide now covers Phases 4–8.
+4. **End-to-end smoke test:** a single test script exercised the entire flow with fresh accounts: register two users → edit both profiles → discover each other → send exchange request → accept → read dashboard → send & read messages → clean up test data. Production build verified afterwards.
+
+### Concepts reinforced
+- **Shared configuration beats duplication:** one `appLinks` array drives both desktop and mobile menus so a new route only needs to be added once.
+- **Accessibility basics:** `aria-current="page"` (set automatically by `NavLink`) for active styling, `aria-expanded`/`aria-controls` on the menu toggle, and clear button labels.
+- **Integration testing:** unit-style API checks prove individual endpoints work; one sequential journey proves they work *together* with real persisted data.
+
+### What you should be able to explain across the whole project
+- The full request flow: React → Axios → Vite proxy / CORS → Express route → `protect` → validator → controller → service → Mongoose model → MongoDB → JSON → React state.
+- Why JWTs are stored client-side and verified server-side on protected routes.
+- Why private fields are excluded via `select: false`, `toJSON`, and `toPublicProfile()`.
+- When to embed data (skills in User) vs reference it (Exchange, Message).
+- How authorization differs from authentication (`protect` vs "only the receiver can respond").
+- How debouncing, polling, immutability, and cleanup functions keep the React UI reliable.

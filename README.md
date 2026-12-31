@@ -8,16 +8,14 @@ A peer-to-peer skill exchange platform where people teach skills they know and l
 
 ## Features
 
-### Planned (built phase by phase)
-
 - [x] **Phase 1 — Project setup:** React + Vite frontend, Express + Mongoose backend, environment configuration, health-check API, verified client ↔ server communication
 - [x] **Phase 2 — Authentication:** registration, login, password hashing (bcryptjs), JWT, protected routes, logout
 - [x] **Phase 3 — Profiles & skills:** editable profiles, skills offered, skills wanted, experience levels, availability
-- [ ] **Phase 4 — Skill discovery:** search, filters, complementary match suggestions, individual profiles
-- [ ] **Phase 5 — Exchange requests:** send, accept, reject, track status
-- [ ] **Phase 6 — Dashboard:** activity overview, pending requests, accepted exchanges
-- [ ] **Phase 7 — Messaging:** conversations and message history between users
-- [ ] **Phase 8 — Final integration & testing:** responsive polish, documentation, verification
+- [x] **Phase 4 — Skill discovery:** search, filters, complementary match scoring, individual profiles
+- [x] **Phase 5 — Exchange requests:** send, accept, reject, duplicate prevention, status tracking
+- [x] **Phase 6 — Dashboard:** stats, pending requests, accepted exchanges, recent activity timeline
+- [x] **Phase 7 — Messaging:** conversation list, unread counts, message history, 5-second polling
+- [x] **Phase 8 — Final integration & testing:** responsive mobile navigation, full documentation, end-to-end verification
 
 ---
 
@@ -78,7 +76,7 @@ skillbridge/
 
 **Response format:** `{ success: true, message, data }` on success; `{ success: false, message, errors? }` on error.
 
-### API endpoints built so far
+### API endpoints
 
 | Method | Endpoint | Protected | Description |
 |---|---|---|---|
@@ -90,8 +88,19 @@ skillbridge/
 | `GET` | `/api/profile/me` | Yes | Own full profile |
 | `PUT` | `/api/profile/me` | Yes | Update headline, bio, location, availability, offered/wanted skills |
 | `GET` | `/api/profile/:id` | Yes | Another member's public profile (email hidden) |
+| `GET` | `/api/discovery` | Yes | Search/filter members with complementary match scores |
+| `POST` | `/api/exchanges` | Yes | Send an exchange request (`receiver`, `skillOffered`, `skillWanted`, `message`) |
+| `GET` | `/api/exchanges/sent` | Yes | Requests you sent |
+| `GET` | `/api/exchanges/received` | Yes | Requests sent to you |
+| `PATCH` | `/api/exchanges/:id/respond` | Yes | Receiver accepts or rejects (`{ action: 'accept' \| 'reject' }`) |
+| `GET` | `/api/dashboard` | Yes | Stats, pending/accepted exchanges, recent activity |
+| `GET` | `/api/messages/conversations` | Yes | Conversation list with last message and unread count |
+| `GET` | `/api/messages/:partnerId` | Yes | Message history with a partner (marks incoming as read) |
+| `POST` | `/api/messages` | Yes | Send a message (`receiver`, `body`) |
 
 Protected endpoints require header: `Authorization: Bearer <token>`.
+
+Discovery query parameters: `search`, `skill`, `level`, `availability`, `complementary=true`, `limit` (1–50).
 
 Each skill is stored as `{ name, level }` where level is `Beginner | Intermediate | Advanced | Expert`. Availability is `Weekdays | Weekends | Evenings | Flexible`.
 
@@ -166,17 +175,21 @@ npm run preview
 
 ---
 
-## Screenshots
+## How to use the app
 
-*(Screenshots will be added after the UI is complete in Phase 8.)*
-
-- Phase 1 — Home page and live backend connection card: _coming soon_
+1. Register an account and sign in.
+2. Open **Profile → Edit profile**: add your headline, availability, skills you offer, and skills you want to learn.
+3. Open **Explore**: search by name or skill, filter by level/availability, or tick *complementary matches*.
+4. Click **Request exchange** on a member, pick the skills and add an optional note.
+5. The other member sees the request under **Requests** and can **Accept** or **Reject** it.
+6. **Dashboard** summarises your skills, pending requests, accepted exchanges, and recent activity.
+7. Use **Messages** (or the *Message* button on a member's profile) to coordinate your sessions — new messages load automatically every 5 seconds.
 
 ---
 
 ## Future improvements
 
-- Real-time messaging with Socket.IO (if time permits in Phase 7)
+- Real-time messaging with Socket.IO instead of polling
 - Profile photos and skill endorsements
 - Availability scheduling and session notes
 - Advanced matching recommendations

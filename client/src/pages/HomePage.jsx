@@ -90,8 +90,15 @@ function HomePage() {
               </div>
             </div>
             <p className="mt-4 text-xs text-ink-500">
-              A complementary match — both users can send an exchange request once profiles are ready.
+              A complementary match — discover each other, send a swap request, and chat to plan your sessions.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-brand-700">
+              {['Create profile', 'Discover matches', 'Request a swap', 'Message & learn'].map((step) => (
+                <span key={step} className="rounded-full bg-white px-3 py-1 ring-1 ring-brand-100">
+                  {step}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
