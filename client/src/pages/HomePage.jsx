@@ -4,6 +4,15 @@ import api from '../lib/api.js';
 import HealthStatusCard from '../components/HealthStatusCard.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 
+// Each step is a real link. Guests clicking a protected page are sent to /login
+// and returned to their chosen step after signing in (see ProtectedRoute).
+const journeySteps = [
+  { step: '01', label: 'Create profile', hint: 'Add skills you offer and want', to: '/profile' },
+  { step: '02', label: 'Discover matches', hint: 'Find complementary members', to: '/explore' },
+  { step: '03', label: 'Request a swap', hint: 'Send and accept requests', to: '/requests' },
+  { step: '04', label: 'Message & learn', hint: 'Chat to plan your sessions', to: '/messages' },
+];
+
 function HomePage() {
   const { isAuthenticated } = useAuth();
   const [status, setStatus] = useState('loading');
@@ -92,13 +101,33 @@ function HomePage() {
             <p className="mt-4 text-xs text-ink-500">
               A complementary match — discover each other, send a swap request, and chat to plan your sessions.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-brand-700">
-              {['Create profile', 'Discover matches', 'Request a swap', 'Message & learn'].map((step) => (
-                <span key={step} className="rounded-full bg-white px-3 py-1 ring-1 ring-brand-100">
-                  {step}
-                </span>
+            <div className="mt-5 grid gap-2 sm:grid-cols-2">
+              {journeySteps.map(({ step, label, hint, to }) => (
+                <Link
+                  key={step}
+                  to={to}
+                  className="group flex items-center gap-3 rounded-xl bg-white p-3 shadow-xs ring-1 ring-brand-100 transition hover:-translate-y-0.5 hover:ring-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xs font-bold text-brand-700 group-hover:bg-brand-600 group-hover:text-white">
+                    {step}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-ink-900 group-hover:text-brand-700">
+                      {label}
+                    </span>
+                    <span className="block truncate text-xs text-ink-500">{hint}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-brand-400 group-hover:text-brand-700">
+                    →
+                  </span>
+                </Link>
               ))}
             </div>
+            {!isAuthenticated && (
+              <p className="mt-3 text-xs text-ink-500">
+                Sign in when prompted and we will take you straight to the step you chose.
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -14,6 +14,12 @@ Every screenshot below was captured from the running app with seeded demo data
 
 ---
 
+## 0. Home — clickable 4-step journey
+
+![Home page](./screenshots/00-home-desktop.png)
+
+The four steps on the home page — **Create profile**, **Discover matches**, **Request a swap**, and **Message & learn** — are links to `/profile`, `/explore`, `/requests`, and `/messages`. If you are not signed in yet, clicking one takes you to `/login` and returns you to that exact step after signing in.
+
 ## 1. Log in
 
 ![Login page](./screenshots/06-login-desktop.png)

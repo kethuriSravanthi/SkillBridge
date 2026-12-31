@@ -473,6 +473,12 @@ Also added a **repeatable smoke test** (`server/scripts/smoke-test.mjs`, `npm ru
 
 *Lesson learned while adding demo data:* tests must not assume an empty database. An assertion like `results.length === 1` passed on a clean DB but failed once demo users also matched the same filter — checking for the specific test user's `id` instead makes the suite reliable regardless of existing data.
 
+### Bug fix: home page journey steps were not clickable
+
+The four steps shown on `HomePage.jsx` (**Create profile**, **Discover matches**, **Request a swap**, **Message & learn**) were rendered as plain `<span>` badges, so clicking them did nothing. Replaced them with a `journeySteps` config rendered as `<Link>` elements pointing to `/profile`, `/explore`, `/requests`, and `/messages`. Guests are redirected by `ProtectedRoute` to `/login` with `state.from` and returned to their chosen step on login. Verified with a real headless-Chrome UI run covering profile edit → discover → send request → accept → send message.
+
+*Lesson:* marketing/step copy that looks like navigation must actually be a `<Link>` — API tests and `npm run build` cannot catch a non-interactive element. End-to-end browser checks do.
+
 ### Final extras: automated tests, screenshots, and deployment
 
 1. **In-repo test suite (`server/test/`, `npm test`):** uses Node's built-in `node:test` runner (zero extra dependencies). `validators.test.js` unit-tests input validation and regex escaping; `api.test.js` boots the real Express app on an ephemeral port (`app.listen(0)`), connects to MongoDB, and exercises every feature end-to-end, then deletes its own `test_*` accounts. `before`/`after` hooks handle setup and teardown so tests never depend on order or a clean DB.

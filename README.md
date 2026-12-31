@@ -226,7 +226,7 @@ npm test
 
 ## Visual demo walkthrough
 
-See [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) for real screenshots of login, dashboard, explore, requests, messages, profile, and the mobile layout, plus a step-by-step tour using the seeded demo accounts.
+See [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) for real screenshots of home, login, dashboard, explore, requests, messages, profile, and the mobile layout, plus a step-by-step tour using the seeded demo accounts. The home page's **Create profile → Discover matches → Request a swap → Message & learn** steps are clickable links (guests are sent to login and returned to the chosen step).
 
 ---
 
