@@ -146,7 +146,15 @@ Never commit `.env` — it is listed in `.gitignore`.
 
 ## Running the application
 
-Open **two terminals** in VS Code:
+**One-command option (Windows PowerShell):** from the project root, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
+```
+
+This checks/starts MongoDB, the backend, and the frontend, waits until both servers answer, runs the full `npm run test:smoke` suite, and opens **http://localhost:5175** in your browser. It is safe to run more than once.
+
+**Manual option:** open **two terminals** in VS Code:
 
 ```powershell
 # Terminal 1 — backend (Express + MongoDB)
