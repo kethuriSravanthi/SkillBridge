@@ -117,3 +117,121 @@ mongosh --quiet --eval "db.getSiblingDB('skillbridge').runCommand({ ping: 1 })"
 - What `mongoose.connection.readyState === 1` means.
 - How a React `useEffect` reaches an Express controller and gets JSON back.
 - Why `.env` is never committed to GitHub.
+
+---
+
+## Phase 2: Authentication
+
+### Concepts learned
+
+1. **Password hashing (bcryptjs):** `bcrypt.hash(password, 10)` creates a salted one-way hash (the `$2b$10$...` prefix proves bcrypt with 10 salt rounds). Login uses `bcrypt.compare(plainPassword, hash)`. Plaintext passwords are **never** stored or sent back.
+2. **Mongoose schema & model:** `userSchema` defines fields, types, `required`, `trim`, `lowercase`, `unique`, `minlength`, and a regex `match`. `mongoose.model('User', userSchema)` maps to the `users` collection. Documents get `createdAt`/`updatedAt` from `{ timestamps: true }`.
+3. **Mongoose hooks & methods:** `pre('save')` hashes the password automatically before saving; `comparePassword()` is a custom instance method on every user document.
+4. **`select: false` + `toJSON`:** `password` is excluded from normal queries, and the `toJSON` transform removes `password`, `_id`, `__v` while adding `id` — so a password hash can never accidentally leak in an API response.
+5. **JWT:** `jwt.sign({ id }, JWT_SECRET, { expiresIn })` creates `header.payload.signature`. It is **signed, not encrypted** — never put sensitive data in it. The client sends it as `Authorization: Bearer <token>`. `jwt.verify()` checks the signature and expiration.
+6. **Stateless authentication:** no session table on the server. The token itself proves identity until it expires. Logout therefore removes the token on the client (`localStorage`); the `/api/auth/logout` endpoint exists for a consistent API and future token revocation.
+7. **Backend vs frontend guards:** `protect` middleware is the real security gate (returns 401 before the controller runs). `ProtectedRoute` in React only controls what the user sees and redirects to `/login` while remembering the intended destination via `location.state`.
+8. **Authentication vs Authorization:** `protect` answers "who are you?"; later phases will add authorization ("can you edit this profile?").
+9. **React Context:** `AuthProvider` holds `user`, `loading`, `isAuthenticated`, `register`, `login`, `logout` so Navbar, pages, and route guards share one auth state without prop drilling.
+10. **Axios request interceptor:** automatically attaches `Authorization: Bearer <token>` to every API request if a token exists in `localStorage`.
+
+### Files created / modified
+
+**Backend**
+
+| File | Purpose |
+|---|---|
+| `config/env.js` | Now loads and validates `JWT_SECRET` and `JWT_EXPIRES_IN` too (fails loudly if the placeholder secret is still in `.env`). |
+| `utils/appError.js` | Custom error class carrying `statusCode` (400/401/404/409). |
+| `utils/jwt.js` | `generateToken(user)` and `verifyToken(token)` using `JWT_SECRET`. |
+| `models/userModel.js` | User schema, bcrypt `pre('save')` hook, `comparePassword`, safe `toJSON`. |
+| `validators/authValidator.js` | `validateRegister` / `validateLogin` return `{ field, message }` arrays. |
+| `services/authService.js` | `registerUser` (duplicate check + create + token), `loginUser` (verify hash + token). |
+| `middleware/authMiddleware.js` | `protect`: extracts `Bearer` token, verifies it, loads user, sets `req.user`, or throws 401. |
+| `controllers/authController.js` | `register` (201), `login` (200), `getMe` (200), `logout` (200). |
+| `routes/authRoutes.js` | `POST /register`, `POST /login`, `GET /me` (protected), `POST /logout`. |
+| `app.js` | Mounted `authRoutes` at `/api/auth`. |
+| `middleware/errorMiddleware.js` | Now maps `AppError.statusCode`, Mongoose `ValidationError` → 400, duplicate key `11000` → 409, everything else → 500. |
+
+**Frontend**
+
+| File | Purpose |
+|---|---|
+| `lib/storage.js` | Single `skillbridge_token` key with `getToken` / `setToken` / `clearToken`. |
+| `lib/api.js` | Added request interceptor attaching the Bearer token. |
+| `components/Spinner.jsx`, `Alert.jsx`, `FormField.jsx` | Reusable loading, message, and labelled-input UI. |
+| `features/auth/authApi.js` | Feature-specific API calls (`/auth/register`, `/auth/login`, `/auth/me`, `/auth/logout`). |
+| `features/auth/AuthContext.jsx` | Session state + `restoreSession()` on mount + `register`/`login`/`logout`. |
+| `features/auth/ProtectedRoute.jsx`, `GuestRoute.jsx` | Route guards (private pages vs guest-only pages). |
+| `features/auth/authErrors.js` | Shared helper turning API error responses into form field errors. |
+| `features/auth/components/AuthCard.jsx` | Shared card layout for Login/Register. |
+| `pages/LoginPage.jsx`, `RegisterPage.jsx` | Forms with client + server validation, loading state, error alerts. |
+| `pages/DashboardPage.jsx` | Minimal protected page showing the signed-in user and Logout (expanded in Phase 6). |
+| `app/App.jsx`, `components/Navbar.jsx`, `pages/HomePage.jsx` | Wired `AuthProvider`, routes, auth-aware navigation and CTA. |
+
+### Data flow: registration
+
+```
+RegisterPage → useAuth().register({ name, email, password })
+  → POST /api/auth/register (via authApi + Axios)
+  → Express: /api/auth → authController.register
+  → validateRegister() → authService.registerUser()
+  → User.findOne() (email check) → User.create()
+  → userModel pre('save') hashes password with bcryptjs
+  → generateToken(user) signs JWT with JWT_SECRET
+  → 201 { success: true, message, data: { user, token } }
+  → AuthContext saves token in localStorage + user in state
+  → navigate('/dashboard')
+```
+
+On page refresh: `AuthProvider` sees a saved token → `GET /api/auth/me` → `protect` verifies JWT and loads user → `user` restored (or token cleared if invalid).
+
+### Commands executed
+
+```powershell
+# Generate a real local secret (never hardcoded in source) and add to .env
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+
+# Install auth packages in server/
+npm install bcryptjs jsonwebtoken
+
+# Commit Phase 1 checkpoint
+git add . ; git commit -m "Phase 1: Project setup, environment config, and health check API"
+```
+
+### Verification results (through Vite proxy `http://localhost:5175/api`)
+
+| Test | Result |
+|---|---|
+| Register valid user | `201`, token returned, **no password field** in response |
+| Register duplicate email | `409`, `"An account with this email already exists"` |
+| Register invalid input | `400`, 3 field errors (`name`, `email`, `password`) |
+| Login wrong password | `401`, `"Invalid email or password"` |
+| Login correct password | `200`, token returned |
+| `GET /auth/me` without token | `401`, `"You are not logged in..."` |
+| `GET /auth/me` with valid token | `200`, correct user returned |
+| `GET /auth/me` with invalid token | `401`, `"Invalid or expired token..."` |
+| `POST /auth/logout` | `200`, `"Logged out successfully"` |
+| MongoDB document check | Password stored as `$2b$10$...` bcrypt hash |
+| `npm run build` (client) | Successful (102 modules transformed) |
+
+Test accounts created during verification were deleted from MongoDB afterwards.
+
+### Problem encountered and solution
+
+**Error:** `TypeError: next is not a function` at `userModel.js:40` during registration (HTTP 500), followed briefly by `502` responses from Vite's proxy.
+
+**Cause:** Mongoose 9 runs `async` `pre('save')` hooks as **promises**, not callbacks — so it calls the hook with **no `next` argument**. Calling `next()` throws. (Many older tutorials use `next()` with non-async callback hooks.) The `502`s happened because `node --watch` restarted Express when files changed, so the proxy temporarily had no target.
+
+**Correction:** Changed the hook to `async function () { if (!this.isModified('password')) return; this.password = await bcrypt.hash(this.password, 10); }`.
+
+**Prevention:** With `async` Mongoose middleware, return/throw instead of calling `next()`. When a request fails with 500, always read the backend terminal log — the JSON response intentionally hides internal details from clients.
+
+### What you should be able to explain now
+
+- Why passwords are hashed with bcrypt and what the `$2b$10$` prefix means.
+- What a JWT contains, how it is signed, and why it is not encrypted.
+- What `Authorization: Bearer <token>` is and how the Axios interceptor adds it.
+- How `protect` middleware stops unauthenticated requests before the controller.
+- Why frontend route guards are convenience while backend middleware is real security.
+- How React Context shares the logged-in user across the app.

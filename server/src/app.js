@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
 import healthRoutes from './routes/healthRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 // app.js configures Express; server.js actually starts it.
@@ -13,6 +14,7 @@ app.use(express.json()); // Converts incoming JSON text into req.body
 
 // Feature routes are mounted under /api
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 // These must be registered after all routes so they can catch unmatched requests/errors.
 app.use(notFoundHandler);

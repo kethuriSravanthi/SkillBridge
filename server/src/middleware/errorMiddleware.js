@@ -6,19 +6,32 @@ const notFoundHandler = (req, res) => {
   });
 };
 
+// Map known error types to HTTP status codes; anything unknown becomes 500.
+const getStatusCode = (err) => {
+  if (err.statusCode) return err.statusCode; // AppError
+  if (err.name === 'ValidationError') return 400; // Mongoose schema validation
+  if (err.code === 11000) return 409; // MongoDB duplicate key (e.g. duplicate email)
+  return 500;
+};
+
 // Central error handler. Express recognises it as an error handler because
 // it takes four parameters: (err, req, res, next).
 const errorHandler = (err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
-  // Only show the real error message for expected errors; hide internal details otherwise.
-  const message = err.statusCode ? err.message : 'Internal server error';
+  const statusCode = getStatusCode(err);
 
-  console.error(err);
+  let message = statusCode === 500 ? 'Internal server error' : err.message;
+  if (err.code === 11000) {
+    message = 'A record with this email or unique value already exists';
+  }
+
+  if (statusCode === 500) {
+    console.error(err);
+  }
 
   res.status(statusCode).json({
     success: false,
     message,
-    ...(err.errors ? { errors: err.errors } : {}),
+    ...(Array.isArray(err.errors) ? { errors: err.errors } : {}),
   });
 };
 

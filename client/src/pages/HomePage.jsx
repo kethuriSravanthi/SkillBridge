@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../lib/api.js';
 import HealthStatusCard from '../components/HealthStatusCard.jsx';
+import { useAuth } from '../features/auth/AuthContext.jsx';
 
 function HomePage() {
+  const { isAuthenticated } = useAuth();
   const [status, setStatus] = useState('loading');
   const [health, setHealth] = useState(null);
   const [error, setError] = useState('');
@@ -44,14 +47,12 @@ function HomePage() {
             have mastered, discover someone who needs it, and learn something new in return.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled
-              title="Skill discovery arrives in Phase 4"
-              className="cursor-not-allowed rounded-xl bg-brand-600/70 px-5 py-3 text-sm font-semibold text-white shadow-sm"
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/register'}
+              className="rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
             >
-              Explore skills · Soon
-            </button>
+              {isAuthenticated ? 'Go to dashboard' : 'Create your free account'}
+            </Link>
             <button
               type="button"
               onClick={fetchHealth}

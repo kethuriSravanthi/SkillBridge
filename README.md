@@ -11,7 +11,7 @@ A peer-to-peer skill exchange platform where people teach skills they know and l
 ### Planned (built phase by phase)
 
 - [x] **Phase 1 — Project setup:** React + Vite frontend, Express + Mongoose backend, environment configuration, health-check API, verified client ↔ server communication
-- [ ] **Phase 2 — Authentication:** registration, login, password hashing (bcryptjs), JWT, protected routes, logout
+- [x] **Phase 2 — Authentication:** registration, login, password hashing (bcryptjs), JWT, protected routes, logout
 - [ ] **Phase 3 — Profiles & skills:** editable profiles, skills offered, skills wanted, experience levels, availability
 - [ ] **Phase 4 — Skill discovery:** search, filters, complementary match suggestions, individual profiles
 - [ ] **Phase 5 — Exchange requests:** send, accept, reject, track status
@@ -77,6 +77,18 @@ skillbridge/
 **Request flow:** React component → Axios (`/api/...`) → Vite dev proxy → Express route → middleware → validator → controller → service → Mongoose model → MongoDB → JSON response → React state update.
 
 **Response format:** `{ success: true, message, data }` on success; `{ success: false, message, errors? }` on error.
+
+### API endpoints built so far
+
+| Method | Endpoint | Protected | Description |
+|---|---|---|---|
+| `GET` | `/api/health` | No | API and MongoDB status |
+| `POST` | `/api/auth/register` | No | Create account, returns `{ user, token }` |
+| `POST` | `/api/auth/login` | No | Verify credentials, returns `{ user, token }` |
+| `GET` | `/api/auth/me` | Yes | Returns the logged-in user |
+| `POST` | `/api/auth/logout` | No | Consistent logout response (client deletes token) |
+
+Protected endpoints require header: `Authorization: Bearer <token>`.
 
 ---
 

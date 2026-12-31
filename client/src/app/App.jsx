@@ -1,18 +1,38 @@
 import { Routes, Route } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
+import { AuthProvider } from '../features/auth/AuthContext.jsx';
+import GuestRoute from '../features/auth/GuestRoute.jsx';
+import ProtectedRoute from '../features/auth/ProtectedRoute.jsx';
 import HomePage from '../pages/HomePage.jsx';
+import LoginPage from '../pages/LoginPage.jsx';
+import RegisterPage from '../pages/RegisterPage.jsx';
+import DashboardPage from '../pages/DashboardPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
-// All application routes live here. The Layout route wraps every page
-// so the navbar and footer stay consistent across the app.
+// AuthProvider wraps all routes so Navbar, pages, and guards can share the auth state.
 function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          {/* Public page */}
+          <Route path="/" element={<HomePage />} />
+
+          {/* Only for guests — logged-in users are redirected to /dashboard */}
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          {/* Protected — requires a valid JWT */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }
 

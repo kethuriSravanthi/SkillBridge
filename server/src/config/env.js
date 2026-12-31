@@ -14,9 +14,15 @@ if (!process.env.MONGODB_URI) {
   throw new Error('MONGODB_URI is missing. Copy .env.example to .env in the project root.');
 }
 
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'replace_with_a_long_random_secret') {
+  throw new Error('JWT_SECRET is missing or still a placeholder. Set a long random value in .env.');
+}
+
 export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5175',
   mongoUri: process.env.MONGODB_URI,
+  jwtSecret: process.env.JWT_SECRET,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
