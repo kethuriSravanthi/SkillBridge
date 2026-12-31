@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import SkillBadge from '../../../components/SkillBadge.jsx';
 
 function SkillSection({ title, subtitle, skills, tone, emptyText }) {
@@ -24,7 +25,7 @@ function SkillSection({ title, subtitle, skills, tone, emptyText }) {
 }
 
 // Read-only profile display used for both your own profile and other members' profiles.
-function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange }) {
+function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange, onMessage }) {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
@@ -57,15 +58,25 @@ function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange }) 
               Edit profile
             </button>
           ) : (
-            onRequestExchange && (
-              <button
-                type="button"
-                onClick={onRequestExchange}
-                className="self-start rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-              >
-                Request exchange
-              </button>
-            )
+            <div className="flex flex-wrap gap-2">
+              {onMessage && (
+                <Link
+                  to={`/messages?user=${user?.id}`}
+                  className="self-start rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition hover:border-brand-400 hover:text-brand-700"
+                >
+                  Message
+                </Link>
+              )}
+              {onRequestExchange && (
+                <button
+                  type="button"
+                  onClick={onRequestExchange}
+                  className="self-start rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+                >
+                  Request exchange
+                </button>
+              )}
+            </div>
           )}
         </div>
 

@@ -43,6 +43,7 @@ function UserProfilePage() {
         {user && (
           <ProfileView
             user={user}
+            onMessage
             onRequestExchange={() => setModalOpen(true)}
           />
         )}

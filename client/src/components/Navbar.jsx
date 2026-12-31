@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 
-const upcomingLinks = ['Messages'];
+const upcomingLinks = [];
 
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -94,6 +94,17 @@ function Navbar() {
                 }
               >
                 Requests
+              </NavLink>
+              <NavLink
+                to="/messages"
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-ink-500 hover:bg-slate-100 hover:text-ink-900'
+                  }`}
+              >
+                Messages
               </NavLink>
             </>
           )}
