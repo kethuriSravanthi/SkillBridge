@@ -1,4 +1,4 @@
-function SelectField({ label, name, value, onChange, options, error }) {
+function SelectField({ label, name, value, onChange, options, error, emptyLabel }) {
   return (
     <div>
       {label && (
@@ -17,7 +17,7 @@ function SelectField({ label, name, value, onChange, options, error }) {
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {option === '' ? emptyLabel || 'Any' : option}
           </option>
         ))}
       </select>

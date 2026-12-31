@@ -7,6 +7,7 @@ import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
+import ExplorePage from '../pages/ExplorePage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import UserProfilePage from '../pages/UserProfilePage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
@@ -29,6 +30,7 @@ function App() {
           {/* Protected — requires a valid JWT */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/users/:id" element={<UserProfilePage />} />
           </Route>
