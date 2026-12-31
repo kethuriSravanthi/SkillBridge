@@ -188,7 +188,7 @@ cd server
 npm run test:smoke
 ```
 
-It registers two temporary accounts, exercises every feature (health, auth, profiles, discovery, exchange requests, dashboard, messaging), checks authorisation and privacy, and deletes its own test data afterwards. Set `SMOKE_API_URL=http://localhost:5000/api` to call the backend directly instead of the Vite proxy.
+It registers two temporary accounts and runs **64 phase-by-phase assertions across Phases 1–8** (health, auth, profiles, discovery, exchange requests, dashboard, messaging, integration), checks authorisation and privacy, and deletes its own test data afterwards. Set `SMOKE_API_URL=http://localhost:5000/api` to call the backend directly instead of the Vite proxy.
 
 ---
 
