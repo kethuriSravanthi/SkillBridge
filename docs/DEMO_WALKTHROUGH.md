@@ -69,7 +69,9 @@ incoming messages as read. Bob starts with **1 unread message** from Alice.
 ![Profile desktop](./screenshots/05-profile-desktop.png)
 
 **/profile** shows your headline, location, availability, bio, and both skill
-lists. **Edit profile** lets you update anything and enforces validation:
+lists. Click **Manage →** in *Skills I offer* or *Skills I want to learn* to jump
+straight into that skill list (the first input is focused automatically), or use
+**Edit profile** in the header to update everything. Validation enforces:
 headline ≤ 100 chars, bio ≤ 500 chars, levels from
 `Beginner | Intermediate | Advanced | Expert`, availability from
 `Weekdays | Weekends | Evenings | Flexible`, no duplicate skill names

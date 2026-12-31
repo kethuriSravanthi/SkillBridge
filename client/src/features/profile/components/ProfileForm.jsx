@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Alert from '../../../components/Alert.jsx';
 import FormField from '../../../components/FormField.jsx';
 import SelectField from '../../../components/SelectField.jsx';
@@ -18,9 +18,14 @@ const toFormState = (user) => ({
 });
 
 // Reusable row editor for one "skills offered" or "skills wanted" list.
-function SkillListEditor({ title, subtitle, name, skills, onChange, onAdd, onRemove, errors }) {
+function SkillListEditor({ title, subtitle, name, skills, onChange, onAdd, onRemove, errors, highlighted = false }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div
+      data-skills-group={name}
+      className={`rounded-2xl border bg-white p-6 shadow-sm ${
+        highlighted ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200'
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink-900">{title}</h2>
@@ -85,11 +90,22 @@ function SkillListEditor({ title, subtitle, name, skills, onChange, onAdd, onRem
   );
 }
 
-function ProfileForm({ initialProfile, onSave, onCancel }) {
+function ProfileForm({ initialProfile, onSave, onCancel, focusSkills = '' }) {
   const [form, setForm] = useState(() => toFormState(initialProfile));
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // When the user clicks a skill card on the profile view, scroll to that
+  // exact list and focus its first input (or its "Add skill" button if empty).
+  useEffect(() => {
+    if (!focusSkills) return;
+    const section = document.querySelector(`[data-skills-group="${focusSkills}"]`);
+    if (!section) return;
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const firstInput = section.querySelector('input[type="text"]');
+    (firstInput || section.querySelector('button') || section).focus();
+  }, [focusSkills]);
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target;
@@ -235,6 +251,7 @@ function ProfileForm({ initialProfile, onSave, onCancel }) {
         onAdd={() => addSkill('skillsOffered')}
         onRemove={(index) => removeSkill('skillsOffered', index)}
         errors={fieldErrors.skillsOffered}
+        highlighted={focusSkills === 'offered'}
       />
 
       <SkillListEditor
@@ -246,6 +263,7 @@ function ProfileForm({ initialProfile, onSave, onCancel }) {
         onAdd={() => addSkill('skillsWanted')}
         onRemove={(index) => removeSkill('skillsWanted', index)}
         errors={fieldErrors.skillsWanted}
+        highlighted={focusSkills === 'wanted'}
       />
 
       <div className="flex flex-wrap items-center justify-end gap-3">

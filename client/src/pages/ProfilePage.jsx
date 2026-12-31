@@ -10,6 +10,7 @@ function ProfilePage() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  const [skillFocus, setSkillFocus] = useState('');
   const [success, setSuccess] = useState('');
 
   const loadProfile = useCallback(async () => {
@@ -33,6 +34,7 @@ function ProfilePage() {
     const response = await updateMyProfile(profileData);
     setUser(response.data.data.user);
     setEditing(false);
+    setSkillFocus('');
     setSuccess('Your profile has been saved.');
   };
 
@@ -69,9 +71,11 @@ function ProfilePage() {
       {editing ? (
         <ProfileForm
           initialProfile={user}
+          focusSkills={skillFocus}
           onSave={handleSave}
           onCancel={() => {
             setEditing(false);
+            setSkillFocus('');
             setSuccess('');
           }}
         />
@@ -81,6 +85,12 @@ function ProfilePage() {
           isOwnProfile
           onEdit={() => {
             setSuccess('');
+            setSkillFocus('');
+            setEditing(true);
+          }}
+          onManageSkills={(group) => {
+            setSuccess('');
+            setSkillFocus(group);
             setEditing(true);
           }}
         />

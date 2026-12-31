@@ -1,11 +1,27 @@
 import { Link } from 'react-router-dom';
 import SkillBadge from '../../../components/SkillBadge.jsx';
 
-function SkillSection({ title, subtitle, skills, tone, emptyText }) {
+function SkillSection({ title, subtitle, skills, tone, emptyText, onManage }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-base font-semibold text-ink-900">{title}</h2>
-      <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>
+      <button
+        type="button"
+        onClick={onManage}
+        className="group flex w-full items-start justify-between gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
+        aria-label={`${onManage ? 'Manage' : ''} ${title}`}
+      >
+        <span>
+          <span className="block text-base font-semibold text-ink-900 group-hover:text-brand-700">
+            {title}
+          </span>
+          <span className="mt-0.5 block text-xs text-ink-500">{subtitle}</span>
+        </span>
+        {onManage && (
+          <span className="shrink-0 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white">
+            {skills.length > 0 ? 'Manage →' : '+ Add skill'}
+          </span>
+        )}
+      </button>
       {skills.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {skills.map((skill) => (
@@ -17,6 +33,14 @@ function SkillSection({ title, subtitle, skills, tone, emptyText }) {
             />
           ))}
         </div>
+      ) : onManage ? (
+        <button
+          type="button"
+          onClick={onManage}
+          className="mt-4 w-full rounded-xl border border-dashed border-brand-200 bg-slate-50 p-4 text-left text-sm text-ink-500 transition hover:border-brand-400 hover:text-brand-700"
+        >
+          {emptyText}
+        </button>
       ) : (
         <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-ink-500">{emptyText}</p>
       )}
@@ -25,7 +49,7 @@ function SkillSection({ title, subtitle, skills, tone, emptyText }) {
 }
 
 // Read-only profile display used for both your own profile and other members' profiles.
-function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange, onMessage }) {
+function ProfileView({ user, isOwnProfile = false, onEdit, onManageSkills, onRequestExchange, onMessage }) {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
@@ -95,6 +119,7 @@ function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange, on
           skills={user?.skillsOffered || []}
           tone="offered"
           emptyText={isOwnProfile ? 'Add skills you can teach so others can find you.' : 'No skills offered yet.'}
+          onManage={isOwnProfile ? () => onManageSkills?.('offered') : null}
         />
         <SkillSection
           title="Skills I want to learn"
@@ -102,6 +127,7 @@ function ProfileView({ user, isOwnProfile = false, onEdit, onRequestExchange, on
           skills={user?.skillsWanted || []}
           tone="wanted"
           emptyText={isOwnProfile ? 'Add skills you want to learn to find complementary matches.' : 'No skills wanted yet.'}
+          onManage={isOwnProfile ? () => onManageSkills?.('wanted') : null}
         />
       </div>
     </div>

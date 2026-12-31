@@ -479,6 +479,12 @@ The four steps shown on `HomePage.jsx` (**Create profile**, **Discover matches**
 
 *Lesson:* marketing/step copy that looks like navigation must actually be a `<Link>` — API tests and `npm run build` cannot catch a non-interactive element. End-to-end browser checks do.
 
+### Bug fix: skill sections on the profile page were not directly accessible
+
+`ProfileView.jsx` rendered *Skills I offer* and *Skills I want to learn* as read-only cards; the only entry point was the **Edit profile** button in the header, easy to miss on mobile. Added a **Manage → / + Add skill** button to each section header (plus a clickable empty state), wired via `onManageSkills('offered' | 'wanted')` in `ProfilePage.jsx`. `ProfileForm.jsx` now accepts `focusSkills`, highlights the chosen section, scrolls it into view, and focuses its first input.
+
+*Lesson:* read-only display components should expose an obvious action right where the user expects to edit that data, not only in a distant page header. Verified with headless Chrome at 1440×900 and 390×844: clicking each section focuses the matching skill input, and adding/saving a skill persists.
+
 ### Final extras: automated tests, screenshots, and deployment
 
 1. **In-repo test suite (`server/test/`, `npm test`):** uses Node's built-in `node:test` runner (zero extra dependencies). `validators.test.js` unit-tests input validation and regex escaping; `api.test.js` boots the real Express app on an ephemeral port (`app.listen(0)`), connects to MongoDB, and exercises every feature end-to-end, then deletes its own `test_*` accounts. `before`/`after` hooks handle setup and teardown so tests never depend on order or a clean DB.
