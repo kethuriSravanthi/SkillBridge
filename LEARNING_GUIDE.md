@@ -469,7 +469,9 @@ A `Message` model (`sender`, `receiver`, `body`, `readAt`) with conversations, u
 2. **Expired-token handling:** added an Axios **response interceptor** in `client/src/lib/api.js`. On any `401` from a protected endpoint, it removes the saved token and dispatches `skillbridge:unauthorized`; `AuthContext` listens and clears `user`, so `ProtectedRoute` redirects to `/login`. `/auth/login` is excluded so wrong-password errors still display normally.
    - *Lesson:* interceptors centralise cross-cutting concerns (attaching tokens, handling expired sessions) instead of repeating them in every page.
 
-Also added a **repeatable smoke test** (`server/scripts/smoke-test.mjs`, `npm run test:smoke`) that runs 24 assertions across the whole journey and cleans up its own MongoDB documents, plus a one-command launcher (`scripts/start-dev.ps1`) that checks ports, starts any missing service, runs the smoke test, and opens the browser.
+Also added a **repeatable smoke test** (`server/scripts/smoke-test.mjs`, `npm run test:smoke`) that runs 64 phase-by-phase assertions across Phases 1–8 and cleans up its own MongoDB documents, a **demo seed script** (`server/scripts/seed-demo.mjs`, `npm run seed`) that creates 4 realistic accounts plus a pending request and a chat thread so the app is immediately explorable, and a one-command launcher (`scripts/start-dev.ps1`) that installs packages, builds, starts any missing service, runs the smoke test, and opens the browser.
+
+*Lesson learned while adding demo data:* tests must not assume an empty database. An assertion like `results.length === 1` passed on a clean DB but failed once demo users also matched the same filter — checking for the specific test user's `id` instead makes the suite reliable regardless of existing data.
 
 ### What you should be able to explain across the whole project
 - The full request flow: React → Axios → Vite proxy / CORS → Express route → `protect` → validator → controller → service → Mongoose model → MongoDB → JSON → React state.

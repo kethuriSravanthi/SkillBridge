@@ -173,6 +173,22 @@ Then open:
 - Frontend: **http://localhost:5175**
 - Backend health check: **http://localhost:5000/api/health**
 
+To populate ready-to-use demo profiles, a pending exchange request, and a sample chat:
+
+```powershell
+cd server
+npm run seed
+```
+
+| Demo account | Password | Offers / wants |
+|---|---|---|
+| `demo_alice@example.com` | `demo1234` | Python, SQL → UI/UX Design |
+| `demo_bob@example.com` | `demo1234` | UI/UX Design, Figma → Python |
+| `demo_carol@example.com` | `demo1234` | React, CSS → Python, SQL |
+| `demo_dave@example.com` | `demo1234` | Data Analysis, Excel → React |
+
+Sign in as **Bob** to see a pending request and an unread message; sign in as **Alice** to see a complementary match and your sent request. `npm run seed` is idempotent — it replaces only `demo_*` accounts and never touches your own accounts.
+
 To test the production frontend build:
 
 ```powershell
