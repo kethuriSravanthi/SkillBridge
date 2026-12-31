@@ -1,0 +1,21 @@
+import express from 'express';
+import cors from 'cors';
+import { env } from './config/env.js';
+import healthRoutes from './routes/healthRoutes.js';
+import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
+
+// app.js configures Express; server.js actually starts it.
+const app = express();
+
+// Middleware runs in order for every request before the route handlers.
+app.use(cors({ origin: env.clientUrl }));
+app.use(express.json()); // Converts incoming JSON text into req.body
+
+// Feature routes are mounted under /api
+app.use('/api/health', healthRoutes);
+
+// These must be registered after all routes so they can catch unmatched requests/errors.
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;

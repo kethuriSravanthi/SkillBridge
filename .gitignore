@@ -1,0 +1,21 @@
+# Installed packages
+node_modules/
+
+# Production build output
+dist/
+build/
+
+# Secret local configuration (keep .env.example committed, never .env)
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
