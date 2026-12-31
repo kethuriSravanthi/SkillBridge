@@ -2,10 +2,12 @@ import axios from 'axios';
 import { clearToken, getToken } from './storage.js';
 
 // One shared Axios instance for the whole frontend.
-// Because baseURL is "/api", api.get('/health') requests "/api/health",
-// which Vite forwards to the Express server on port 5000.
+// In development, "/api" is forwarded by the Vite proxy to Express on port 5000.
+// In production, Express serves the built frontend and API on the same origin,
+// so "/api" works there too. For a split deployment (e.g. Vercel + Render),
+// set VITE_API_BASE_URL to https://your-backend.onrender.com/api.
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

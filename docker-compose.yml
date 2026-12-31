@@ -1,0 +1,34 @@
+# Local production-like deployment: docker compose up --build
+# Uses the root .env for JWT_SECRET (copy .env.example to .env first).
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - skillbridge-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      CLIENT_URL: http://localhost:5000
+      MONGODB_URI: mongodb://mongo:27017/skillbridge
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env before running compose}
+      JWT_EXPIRES_IN: 7d
+
+volumes:
+  skillbridge-mongo:

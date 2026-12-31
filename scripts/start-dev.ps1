@@ -81,7 +81,8 @@ if (-not $ready) {
   exit 1
 }
 
-# 7. Full end-to-end API smoke test
+# 7. Automated unit + integration tests, then full phase-by-phase API smoke test
+Run-Step 'Running the automated test suite' "$root\server" @('test')
 Run-Step 'Running the end-to-end smoke test' "$root\server" @('run', 'test:smoke')
 
 # 8. Open the app in the default browser

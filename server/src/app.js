@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
@@ -25,6 +27,22 @@ app.use('/api/discovery', discoveryRoutes);
 app.use('/api/exchanges', exchangeRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/messages', messageRoutes);
+
+// In production the same Express process serves the built React app (client/dist),
+// so a single deployment URL handles both the UI and /api with no CORS setup.
+// Client-side routes like /explore or /messages need the index.html fallback.
+if (env.nodeEnv === 'production') {
+  // app.js lives in server/src/, so two levels up is the project root.
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const clientDist = path.resolve(currentDir, '../../client/dist');
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(clientDist, 'index.html'));
+    }
+    return next();
+  });
+}
 
 // These must be registered after all routes so they can catch unmatched requests/errors.
 app.use(notFoundHandler);

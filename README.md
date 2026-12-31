@@ -66,6 +66,13 @@ skillbridge/
 │       ├── app.js            # Express app configuration
 │       └── server.js         # Starts DB connection and HTTP server
 │
+├── docs/
+│   ├── DEMO_WALKTHROUGH.md  # Step-by-step visual tour
+│   └── screenshots/         # Real desktop + mobile UI captures
+├── Dockerfile               # Multi-stage production image
+├── docker-compose.yml       # App + MongoDB local production stack
+├── render.yaml              # Render Blueprint + health check
+├── DEPLOYMENT.md            # Docker, Render, Vercel guides
 ├── .env.example
 ├── .gitignore
 ├── LEARNING_GUIDE.md
@@ -206,6 +213,27 @@ npm run test:smoke
 
 It registers two temporary accounts and runs **64 phase-by-phase assertions across Phases 1–8** (health, auth, profiles, discovery, exchange requests, dashboard, messaging, integration), checks authorisation and privacy, and deletes its own test data afterwards. Set `SMOKE_API_URL=http://localhost:5000/api` to call the backend directly instead of the Vite proxy.
 
+For the in-repo automated test suite (unit validator tests + Express/MongoDB integration tests using Node's built-in `node:test`, no extra packages):
+
+```powershell
+cd server
+npm test
+```
+
+**14 tests pass** (5 validator unit tests + 9 API integration tests) and clean up their own `test_*` accounts automatically.
+
+---
+
+## Visual demo walkthrough
+
+See [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) for real screenshots of login, dashboard, explore, requests, messages, profile, and the mobile layout, plus a step-by-step tour using the seeded demo accounts.
+
+---
+
+## Deployment
+
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the production setup: `Dockerfile`, `docker-compose.yml`, `render.yaml` (Render + MongoDB Atlas), and optional Vercel + Render split hosting. In `NODE_ENV=production`, Express serves `client/dist` and `/api` from one origin; for split hosting set `VITE_API_BASE_URL` on the frontend.
+
 ---
 
 ## How to use the app
@@ -226,7 +254,7 @@ It registers two temporary accounts and runs **64 phase-by-phase assertions acro
 - Profile photos and skill endorsements
 - Availability scheduling and session notes
 - Advanced matching recommendations
-- Deployment (Render / Vercel / MongoDB Atlas)
+- Real-time notifications for incoming requests and messages
 
 ---
 

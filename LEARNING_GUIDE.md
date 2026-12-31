@@ -473,6 +473,15 @@ Also added a **repeatable smoke test** (`server/scripts/smoke-test.mjs`, `npm ru
 
 *Lesson learned while adding demo data:* tests must not assume an empty database. An assertion like `results.length === 1` passed on a clean DB but failed once demo users also matched the same filter — checking for the specific test user's `id` instead makes the suite reliable regardless of existing data.
 
+### Final extras: automated tests, screenshots, and deployment
+
+1. **In-repo test suite (`server/test/`, `npm test`):** uses Node's built-in `node:test` runner (zero extra dependencies). `validators.test.js` unit-tests input validation and regex escaping; `api.test.js` boots the real Express app on an ephemeral port (`app.listen(0)`), connects to MongoDB, and exercises every feature end-to-end, then deletes its own `test_*` accounts. `before`/`after` hooks handle setup and teardown so tests never depend on order or a clean DB.
+   - *Lesson:* `app.js` exports the app without calling `listen()`, so tests can mount it on a random free port while `server.js` starts the real listener. That separation of "configure" vs "start" is a key Express testing pattern.
+2. **Screenshots + visual walkthrough (`docs/DEMO_WALKTHROUGH.md`, `docs/screenshots/`):** captured from the running app in headless Chrome via the Chrome DevTools Protocol (CDP) at 1440×900 desktop and 390×844 mobile. Logging in by setting `localStorage.skillbridge_token` with a real JWT lets the captures show authenticated screens.
+   - *Lesson:* visual verification catches things API tests cannot — layout, responsive breakpoints, and real rendered content.
+3. **Deployment (`Dockerfile`, `docker-compose.yml`, `render.yaml`, `DEPLOYMENT.md`):** in `NODE_ENV=production`, `server/src/app.js` serves `client/dist` with an SPA fallback for non-`/api` GET requests, so one process serves UI + API. For split hosting (Vercel + Render), `client/src/lib/api.js` reads `VITE_API_BASE_URL || '/api'`.
+   - *Lesson:* path resolution in ES Modules is relative to `import.meta.url`, not the working directory. `app.js` is in `server/src/`, so `../../client/dist` reaches the repo root; using `../../../client/dist` (correct for `server/src/config/env.js`, which is one level deeper) returned 404 until corrected by live testing.
+
 ### What you should be able to explain across the whole project
 - The full request flow: React → Axios → Vite proxy / CORS → Express route → `protect` → validator → controller → service → Mongoose model → MongoDB → JSON → React state.
 - Why JWTs are stored client-side and verified server-side on protected routes.
