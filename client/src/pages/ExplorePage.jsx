@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
+import RequestExchangeModal from '../features/exchanges/components/RequestExchangeModal.jsx';
 import DiscoveryFilters from '../features/skills/components/DiscoveryFilters.jsx';
 import UserCard from '../features/skills/components/UserCard.jsx';
 import { fetchUsers } from '../features/skills/discoveryApi.js';
@@ -18,15 +19,15 @@ function ExplorePage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [targetUser, setTargetUser] = useState(null);
+  const [notice, setNotice] = useState('');
 
   const handleFilterChange = (partial) => {
-    // Merge the changed field with the existing filters.
     setFilters((previous) => ({ ...previous, ...partial }));
   };
 
   useEffect(() => {
     // Debounce: wait 300ms after the last keystroke before calling the API.
-    // The cleanup cancels the timer if the user keeps typing, avoiding a request per key.
     const timer = setTimeout(async () => {
       setLoading(true);
       setError('');
@@ -55,6 +56,12 @@ function ExplorePage() {
         </p>
       </div>
 
+      {notice && (
+        <div className="mb-5">
+          <Alert type="success" message={notice} />
+        </div>
+      )}
+
       <DiscoveryFilters
         filters={filters}
         onChange={handleFilterChange}
@@ -81,12 +88,23 @@ function ExplorePage() {
             </p>
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {users.map((user) => (
-                <UserCard key={user.id} user={user} />
+                <UserCard key={user.id} user={user} onRequestExchange={setTargetUser} />
               ))}
             </div>
           </>
         )}
       </div>
+
+      {targetUser && (
+        <RequestExchangeModal
+          targetUser={targetUser}
+          onClose={() => setTargetUser(null)}
+          onSuccess={() => {
+            setTargetUser(null);
+            setNotice('Exchange request sent! Track it on the Requests page.');
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import DashboardPage from '../pages/DashboardPage.jsx';
 import ExplorePage from '../pages/ExplorePage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import UserProfilePage from '../pages/UserProfilePage.jsx';
+import RequestsPage from '../pages/RequestsPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
 // AuthProvider wraps all routes so Navbar, pages, and guards can share the auth state.
@@ -33,6 +34,7 @@ function App() {
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/users/:id" element={<UserProfilePage />} />
+            <Route path="/requests" element={<RequestsPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

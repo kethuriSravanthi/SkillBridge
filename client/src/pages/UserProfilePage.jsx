@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
+import RequestExchangeModal from '../features/exchanges/components/RequestExchangeModal.jsx';
 import ProfileView from '../features/profile/components/ProfileView.jsx';
 import { fetchUserProfile } from '../features/profile/profileApi.js';
 
@@ -10,6 +11,8 @@ function UserProfilePage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     const load = async () => {
@@ -36,8 +39,25 @@ function UserProfilePage() {
       <div className="mt-5">
         {loading && <Spinner label="Loading member profile..." />}
         {error && <Alert message={error} />}
-        {user && <ProfileView user={user} />}
+        {notice && <div className="mb-5"><Alert type="success" message={notice} /></div>}
+        {user && (
+          <ProfileView
+            user={user}
+            onRequestExchange={() => setModalOpen(true)}
+          />
+        )}
       </div>
+
+      {modalOpen && user && (
+        <RequestExchangeModal
+          targetUser={user}
+          onClose={() => setModalOpen(false)}
+          onSuccess={() => {
+            setModalOpen(false);
+            setNotice('Exchange request sent! Track it on the Requests page.');
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 
-const upcomingLinks = ['Requests', 'Messages'];
+const upcomingLinks = ['Messages'];
 
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -82,6 +82,18 @@ function Navbar() {
                 }
               >
                 Profile
+              </NavLink>
+              <NavLink
+                to="/requests"
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-ink-500 hover:bg-slate-100 hover:text-ink-900'
+                  }`
+                }
+              >
+                Requests
               </NavLink>
             </>
           )}
