@@ -6,6 +6,7 @@ import authRoutes from './routes/authRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import discoveryRoutes from './routes/discoveryRoutes.js';
 import exchangeRoutes from './routes/exchangeRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 // app.js configures Express; server.js actually starts it.
@@ -21,6 +22,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/discovery', discoveryRoutes);
 app.use('/api/exchanges', exchangeRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // These must be registered after all routes so they can catch unmatched requests/errors.
 app.use(notFoundHandler);
