@@ -1,14 +1,37 @@
-# Starts all SkillBridge services, runs the full end-to-end smoke test,
-# and opens the app in your browser. Safe to run more than once.
+# Executes the complete SkillBridge project in one command:
+# installs dependencies, builds the frontend, starts any missing service,
+# runs the full end-to-end smoke test, and opens the app in your browser.
+# Safe to run more than once.
 $root = Split-Path -Parent $PSScriptRoot
 
 function Test-Port([int]$port) {
   return [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
 }
 
-# 1. MongoDB
+function Run-Step([string]$label, [string]$dir, [string[]]$npmArgs) {
+  Write-Host "`n==> $label" -ForegroundColor Cyan
+  Push-Location $dir
+  try {
+    & npm @npmArgs
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "$label failed (exit code $LASTEXITCODE)" -ForegroundColor Red
+      exit $LASTEXITCODE
+    }
+  } finally {
+    Pop-Location
+  }
+}
+
+# 1. Install all packages (fast no-op when already up to date)
+Run-Step 'Installing server packages' "$root\server" @('install')
+Run-Step 'Installing client packages' "$root\client" @('install')
+
+# 2. Verify the production frontend build
+Run-Step 'Building frontend' "$root\client" @('run', 'build')
+
+# 3. MongoDB
 if (-not (Test-Port 27017)) {
-  Write-Host 'Starting MongoDB service...' -ForegroundColor Yellow
+  Write-Host "`n==> Starting MongoDB service..." -ForegroundColor Yellow
   try {
     Start-Service MongoDB -ErrorAction Stop
   } catch {
@@ -16,30 +39,30 @@ if (-not (Test-Port 27017)) {
     exit 1
   }
 } else {
-  Write-Host 'MongoDB is running (port 27017)' -ForegroundColor Green
+  Write-Host "`n==> MongoDB is running (port 27017)" -ForegroundColor Green
 }
 
-# 2. Backend
+# 4. Backend
 if (-not (Test-Port 5000)) {
-  Write-Host 'Starting backend on http://localhost:5000 ...' -ForegroundColor Yellow
+  Write-Host '==> Starting backend on http://localhost:5000 ...' -ForegroundColor Yellow
   Start-Process -FilePath 'powershell.exe' -ArgumentList @(
     '-NoExit', '-Command', "Set-Location -LiteralPath '$root\server'; npm run dev"
   )
 } else {
-  Write-Host 'Backend already running (port 5000)' -ForegroundColor Green
+  Write-Host '==> Backend already running (port 5000)' -ForegroundColor Green
 }
 
-# 3. Frontend
+# 5. Frontend
 if (-not (Test-Port 5175)) {
-  Write-Host 'Starting frontend on http://localhost:5175 ...' -ForegroundColor Yellow
+  Write-Host '==> Starting frontend on http://localhost:5175 ...' -ForegroundColor Yellow
   Start-Process -FilePath 'powershell.exe' -ArgumentList @(
     '-NoExit', '-Command', "Set-Location -LiteralPath '$root\client'; npm run dev"
   )
 } else {
-  Write-Host 'Frontend already running (port 5175)' -ForegroundColor Green
+  Write-Host '==> Frontend already running (port 5175)' -ForegroundColor Green
 }
 
-# 4. Wait until both servers respond
+# 6. Wait until both servers respond
 $ready = $false
 for ($i = 0; $i -lt 30; $i++) {
   try {
@@ -58,14 +81,9 @@ if (-not $ready) {
   exit 1
 }
 
-# 5. Run the full end-to-end API smoke test
-Write-Host 'Running the end-to-end smoke test...' -ForegroundColor Cyan
-Push-Location "$root\server"
-npm run test:smoke
-$smokeExit = $LASTEXITCODE
-Pop-Location
+# 7. Full end-to-end API smoke test
+Run-Step 'Running the end-to-end smoke test' "$root\server" @('run', 'test:smoke')
 
-# 6. Open the app in the default browser
+# 8. Open the app in the default browser
 Start-Process 'http://localhost:5175'
-Write-Host 'SkillBridge is ready at http://localhost:5175' -ForegroundColor Green
-exit $smokeExit
+Write-Host "`nALL DONE - SkillBridge is ready at http://localhost:5175" -ForegroundColor Green

@@ -152,7 +152,7 @@ Never commit `.env` — it is listed in `.gitignore`.
 powershell -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
 ```
 
-This checks/starts MongoDB, the backend, and the frontend, waits until both servers answer, runs the full `npm run test:smoke` suite, and opens **http://localhost:5175** in your browser. It is safe to run more than once.
+This runs **everything at once**: installs server + client packages, builds the frontend, checks/starts MongoDB, the backend, and the frontend, waits until both servers answer, runs the full `npm run test:smoke` suite, and opens **http://localhost:5175** in your browser. It is safe to run more than once.
 
 **Manual option:** open **two terminals** in VS Code:
 
