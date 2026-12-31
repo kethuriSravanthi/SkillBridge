@@ -46,18 +46,32 @@ function Navbar() {
             Home
           </NavLink>
           {isAuthenticated && (
-            <NavLink
-              to="/dashboard"
-              className={({ isActive }) =>
-                `rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-brand-50 text-brand-700'
-                    : 'text-ink-500 hover:bg-slate-100 hover:text-ink-900'
-                }`
-              }
-            >
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink
+                to="/dashboard"
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-ink-500 hover:bg-slate-100 hover:text-ink-900'
+                  }`
+                }
+              >
+                Dashboard
+              </NavLink>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-ink-500 hover:bg-slate-100 hover:text-ink-900'
+                  }`
+                }
+              >
+                Profile
+              </NavLink>
+            </>
           )}
           {upcomingLinks.map((label) => (
             <span

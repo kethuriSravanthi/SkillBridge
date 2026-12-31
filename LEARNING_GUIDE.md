@@ -235,3 +235,109 @@ Test accounts created during verification were deleted from MongoDB afterwards.
 - How `protect` middleware stops unauthenticated requests before the controller.
 - Why frontend route guards are convenience while backend middleware is real security.
 - How React Context shares the logged-in user across the app.
+
+---
+
+## Phase 3: User Profiles & Skills
+
+### Design decision: how to store skills
+
+Two options were considered:
+1. **Separate `Skill` collection + references** — flexible, but requires lookups and more code.
+2. **Embedded skill arrays on the User document (chosen)** — each user has `skillsOffered: [{ name, level }]` and `skillsWanted: [{ name, level }]`. One document read returns the entire profile, and Phase 4 can filter with queries like `{ 'skillsOffered.name': 'Python' }`.
+
+Each skill uses a Mongoose **sub-schema** with `{ _id: false }` so each entry is validated without generating extra MongoDB IDs.
+
+- In `skillsOffered`, `level` = how confident you are **teaching** it.
+- In `skillsWanted`, `level` = the level you want to **reach**.
+- Both use `Beginner | Intermediate | Advanced | Expert`; availability uses `Weekdays | Weekends | Evenings | Flexible`.
+
+### Concepts learned
+
+1. **Mongoose sub-schemas & embedded documents:** nested `skillSchema` validates every array element; `_id: false` keeps documents tidy.
+2. **Schema evolution:** existing users created in Phase 2 automatically get new profile fields with defaults (`''`, `[]`, `'Flexible'`) because MongoDB is schemaless — no migration script needed.
+3. **Full update vs partial update:** `PUT /api/profile/me` replaces the whole profile (the form always sends all fields). `findByIdAndUpdate` with `returnDocument: 'after'` returns the updated document and `runValidators: true` enforces schema rules.
+4. **Data exposure / privacy:** `toPublicProfile()` returns only safe public fields — **never email or password**. Even authenticated members cannot see each other's email.
+5. **Route ordering:** `/me` must be registered before `/:id`, otherwise Express would interpret `"me"` as a user ID. `router.use(protect)` applies authentication to every route in the router.
+6. **Defensive validation:** `mongoose.isValidObjectId(id)` prevents a malformed ID from throwing a 500 CastError; instead we return a clear 400.
+7. **Client + server validation:** blank skill rows are ignored on the client, duplicates and levels are checked on both sides; the backend never trusts the browser.
+8. **Controlled components & array state updates:** React form manages two skill arrays with `map` (edit), `filter` (remove), and spread (add) — immutable updates so React re-renders correctly.
+9. **Loading / empty / error / success states:** profile pages show spinners, explicit empty states ("No skills added yet"), error alerts, and a success notification after save.
+
+### Files created / modified
+
+**Backend**
+
+| File | Purpose |
+|---|---|
+| `models/userModel.js` | Added `EXPERIENCE_LEVELS`, `AVAILABILITY_OPTIONS`, `skillSchema`, profile fields (`headline`, `bio`, `location`, `availability`, `skillsOffered`, `skillsWanted`) and `toPublicProfile()`. |
+| `validators/profileValidator.js` | Validates text lengths, availability enum, max 10 skills per list, valid levels, and case-insensitive duplicate skill names. |
+| `services/profileService.js` | `getOwnProfile`, `updateProfile` (`returnDocument: 'after'`, `runValidators: true`), `getPublicProfile` (ObjectId check + public view). |
+| `controllers/profileController.js` | `getMyProfile`, `updateMyProfile`, `getUserProfile` with standard JSON responses. |
+| `routes/profileRoutes.js` | `router.use(protect)`, `GET /me`, `PUT /me`, `GET /:id` (in that order). |
+| `app.js` | Mounted `profileRoutes` at `/api/profile`. |
+
+**Frontend**
+
+| File | Purpose |
+|---|---|
+| `features/profile/constants.js` | Shared option lists + `createEmptySkill()` for new rows. |
+| `features/profile/profileApi.js` | `fetchMyProfile`, `updateMyProfile`, `fetchUserProfile`. |
+| `components/SkillBadge.jsx` | Reusable skill pill showing name + level, with "offered" vs "wanted" colour tones. |
+| `components/TextAreaField.jsx`, `SelectField.jsx` | Reusable form controls matching `FormField` styling. |
+| `features/profile/components/ProfileView.jsx` | Read-only profile display with bio, availability, two skill columns, and empty states. |
+| `features/profile/components/ProfileForm.jsx` | Editable profile with dynamic add/remove skill rows, client validation, and server error mapping. |
+| `pages/ProfilePage.jsx` | `/profile` — loads own profile, toggles View/Edit, shows save confirmation. |
+| `pages/UserProfilePage.jsx` | `/users/:id` — displays another member's public profile. |
+| `app/App.jsx`, `components/Navbar.jsx`, `pages/DashboardPage.jsx` | Registered protected routes, added Profile nav link, added profile summary card to dashboard. |
+
+### API endpoints added
+
+| Method | Endpoint | Protected | Returns |
+|---|---|---|---|
+| `GET` | `/api/profile/me` | Yes | Full own profile (includes email) |
+| `PUT` | `/api/profile/me` | Yes | Updated full profile |
+| `GET` | `/api/profile/:id` | Yes | Safe public profile (no email/password) |
+
+### Commands executed
+
+```powershell
+node 'C:\Users\kethu\AppData\Local\Temp\opencode\phase3-test.mjs'  # 8 end-to-end API checks
+npm run build                                                   # in client/
+mongosh --quiet skillbridge --eval "..."                         # inspect stored document + clean test users
+```
+
+### Verification results (through Vite proxy)
+
+| Test | Result |
+|---|---|
+| `GET /profile/me` without token | `401` |
+| Invalid profile (long headline, bad availability, duplicate skill, bad level) | `400` with 4 field errors |
+| Valid profile update | `200`, 2 offered + 1 wanted skill stored |
+| `GET /profile/me` after update | `200`, all fields persisted |
+| `GET /profile/:id` as another user | `200`, **emailExposed: false, passwordExposed: false** |
+| Invalid ObjectId / non-existent ObjectId | `400` / `404` |
+| More than 10 skills | `400`, clear message |
+| MongoDB document check | Skills stored as embedded objects with `name` + `level` |
+| `npm run build` | Successful (111 modules transformed) |
+
+Test accounts were removed from MongoDB after verification.
+
+### Problem encountered and solution
+
+**Warning:** `(node) [MONGOOSE] Warning: mongoose: the 'new' option for findOneAndUpdate() ... is deprecated. Use returnDocument: 'after' instead.`
+
+**Cause:** Mongoose 9 aligns with the MongoDB driver's newer `returnDocument` option; the old `new: true` still works but is deprecated.
+
+**Correction:** Replaced `new: true` with `returnDocument: 'after'` in `profileService.js`, restarted the server, and re-ran all 8 tests — warning gone.
+
+**Prevention:** Read backend terminal warnings, not just errors; fix deprecations while the code is fresh.
+
+### What you should be able to explain now
+
+- Why skills are embedded in the User document instead of a separate collection.
+- What a Mongoose sub-schema is and why `_id: false` was used.
+- Why `/me` must be registered before `/:id`.
+- How `toPublicProfile()` protects private fields when viewing another member.
+- What `returnDocument: 'after'` and `runValidators: true` do in `findByIdAndUpdate`.
+- How React updates an array inside form state immutably (add/edit/remove skill rows).

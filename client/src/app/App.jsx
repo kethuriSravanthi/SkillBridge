@@ -7,6 +7,8 @@ import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
+import ProfilePage from '../pages/ProfilePage.jsx';
+import UserProfilePage from '../pages/UserProfilePage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
 // AuthProvider wraps all routes so Navbar, pages, and guards can share the auth state.
@@ -27,6 +29,8 @@ function App() {
           {/* Protected — requires a valid JWT */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/users/:id" element={<UserProfilePage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

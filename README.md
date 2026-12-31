@@ -12,7 +12,7 @@ A peer-to-peer skill exchange platform where people teach skills they know and l
 
 - [x] **Phase 1 — Project setup:** React + Vite frontend, Express + Mongoose backend, environment configuration, health-check API, verified client ↔ server communication
 - [x] **Phase 2 — Authentication:** registration, login, password hashing (bcryptjs), JWT, protected routes, logout
-- [ ] **Phase 3 — Profiles & skills:** editable profiles, skills offered, skills wanted, experience levels, availability
+- [x] **Phase 3 — Profiles & skills:** editable profiles, skills offered, skills wanted, experience levels, availability
 - [ ] **Phase 4 — Skill discovery:** search, filters, complementary match suggestions, individual profiles
 - [ ] **Phase 5 — Exchange requests:** send, accept, reject, track status
 - [ ] **Phase 6 — Dashboard:** activity overview, pending requests, accepted exchanges
@@ -87,8 +87,13 @@ skillbridge/
 | `POST` | `/api/auth/login` | No | Verify credentials, returns `{ user, token }` |
 | `GET` | `/api/auth/me` | Yes | Returns the logged-in user |
 | `POST` | `/api/auth/logout` | No | Consistent logout response (client deletes token) |
+| `GET` | `/api/profile/me` | Yes | Own full profile |
+| `PUT` | `/api/profile/me` | Yes | Update headline, bio, location, availability, offered/wanted skills |
+| `GET` | `/api/profile/:id` | Yes | Another member's public profile (email hidden) |
 
 Protected endpoints require header: `Authorization: Bearer <token>`.
+
+Each skill is stored as `{ name, level }` where level is `Beginner | Intermediate | Advanced | Expert`. Availability is `Weekdays | Weekends | Evenings | Flexible`.
 
 ---
 
