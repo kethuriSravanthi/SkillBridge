@@ -34,6 +34,13 @@ function AuthProvider({ children }) {
     restoreSession();
   }, []);
 
+  // api.js dispatches this when a protected request returns 401 (expired token).
+  useEffect(() => {
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener('skillbridge:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('skillbridge:unauthorized', handleUnauthorized);
+  }, []);
+
   const saveSession = useCallback((data) => {
     setToken(data.token);
     setUser(data.user);

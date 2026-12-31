@@ -173,6 +173,15 @@ npm run build
 npm run preview
 ```
 
+To run the repeatable end-to-end API smoke test (with the backend + Vite proxy running):
+
+```powershell
+cd server
+npm run test:smoke
+```
+
+It registers two temporary accounts, exercises every feature (health, auth, profiles, discovery, exchange requests, dashboard, messaging), checks authorisation and privacy, and deletes its own test data afterwards. Set `SMOKE_API_URL=http://localhost:5000/api` to call the backend directly instead of the Vite proxy.
+
 ---
 
 ## How to use the app

@@ -197,7 +197,8 @@ function DashboardPage() {
             {acceptedExchanges.length > 0 ? (
               <ul className="mt-4 divide-y divide-slate-100">
                 {acceptedExchanges.map((exchange) => {
-                  const partner = exchange.sender._id.toString() === profile.id
+                  // Populated users are serialised with "id" (not "_id") by Mongoose toJSON.
+                  const partner = exchange.sender.id === profile.id
                     ? exchange.receiver
                     : exchange.sender;
                   return (
