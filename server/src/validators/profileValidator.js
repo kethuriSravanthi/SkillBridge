@@ -53,6 +53,8 @@ const validateSkillList = (list, fieldName, errors) => {
 
 // PUT /api/profile/me replaces the full profile, so all fields are validated together.
 const validateProfileUpdate = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   const errors = [];
   const text = (value) => (typeof value === 'string' ? value.trim() : '');
 

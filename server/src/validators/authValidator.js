@@ -3,6 +3,8 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Validators return an array of { field, message } errors so React can show them next to inputs.
 // Keeping validation here avoids installing an extra dependency and keeps controllers small.
 const validateRegister = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   const errors = [];
   const name = typeof data.name === 'string' ? data.name.trim() : '';
   const email = typeof data.email === 'string' ? data.email.trim() : '';
@@ -22,6 +24,8 @@ const validateRegister = (data = {}) => {
 };
 
 const validateLogin = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   const errors = [];
   const email = typeof data.email === 'string' ? data.email.trim() : '';
   const password = typeof data.password === 'string' ? data.password : '';

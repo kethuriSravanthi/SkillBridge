@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 
 const validateSendMessage = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   const errors = [];
   const body = typeof data.body === 'string' ? data.body.trim() : '';
 

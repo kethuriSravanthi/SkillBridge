@@ -8,6 +8,7 @@ const notFoundHandler = (req, res) => {
 
 // Map known error types to HTTP status codes; anything unknown becomes 500.
 const getStatusCode = (err) => {
+  if (err.type === 'entity.parse.failed') return 400; // Express JSON parser
   if (err.statusCode) return err.statusCode; // AppError
   if (err.name === 'ValidationError') return 400; // Mongoose schema validation
   if (err.code === 11000) return 409; // MongoDB duplicate key (e.g. duplicate email)
@@ -19,7 +20,9 @@ const getStatusCode = (err) => {
 const errorHandler = (err, req, res, next) => {
   const statusCode = getStatusCode(err);
 
-  let message = statusCode === 500 ? 'Internal server error' : err.message;
+  let message = err.type === 'entity.parse.failed'
+    ? 'Malformed JSON request body'
+    : statusCode === 500 ? 'Internal server error' : err.message;
   if (err.code === 11000) {
     message = 'A record with this email or unique value already exists';
   }

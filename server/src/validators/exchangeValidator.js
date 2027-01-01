@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 
 const validateExchangeRequest = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   const errors = [];
   const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -28,6 +30,8 @@ const validateExchangeRequest = (data = {}) => {
 };
 
 const validateResponse = (data = {}) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+
   if (!['accept', 'reject'].includes(data.action)) {
     return [{ field: 'action', message: 'Action must be "accept" or "reject"' }];
   }

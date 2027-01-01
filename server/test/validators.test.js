@@ -1,11 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { validateRegister, validateLogin } from '../src/validators/authValidator.js';
 import { validateProfileUpdate } from '../src/validators/profileValidator.js';
 import { validateExchangeRequest, validateResponse } from '../src/validators/exchangeValidator.js';
 import { validateSendMessage } from '../src/validators/messageValidator.js';
 import { parseDiscoveryQuery } from '../src/validators/discoveryValidator.js';
 
 const ID = '507f1f77bcf86cd799439011';
+
+test('auth validators return validation errors for non-object bodies', () => {
+  for (const body of [null, 'invalid', 42, []]) {
+    assert.equal(validateRegister(body).length, 3);
+    assert.equal(validateLogin(body).length, 2);
+  }
+});
+
+test('profile validator returns validation errors for non-object bodies', () => {
+  for (const body of [null, 'invalid', 42, []]) {
+    const { errors, value } = validateProfileUpdate(body);
+    assert.equal(errors.length, 0);
+    assert.equal(value.availability, 'Flexible');
+    assert.deepEqual(value.skillsOffered, []);
+    assert.deepEqual(value.skillsWanted, []);
+  }
+});
 
 test('profile validator trims text and checks lengths, enum, duplicates and levels', () => {
   const { errors, value } = validateProfileUpdate({
@@ -55,10 +73,23 @@ test('exchange validator requires valid receiver, skills and short message', () 
   assert.equal(validateResponse({ action: 'maybe' }).length, 1);
 });
 
+test('exchange validators return validation errors for non-object bodies', () => {
+  for (const body of [null, 'invalid', 42, []]) {
+    assert.equal(validateExchangeRequest(body).errors.length, 3);
+    assert.equal(validateResponse(body).length, 1);
+  }
+});
+
 test('message validator trims body and enforces 1-1000 characters', () => {
   assert.equal(validateSendMessage({ receiver: ID, body: ' Hi ' }).errors.length, 0);
   assert.equal(validateSendMessage({ receiver: 'bad', body: '   ' }).errors.length, 2);
   assert.equal(validateSendMessage({ receiver: ID, body: 'x'.repeat(1001) }).errors.length, 1);
+});
+
+test('message validator returns validation errors for non-object bodies', () => {
+  for (const body of [null, 'invalid', 42, []]) {
+    assert.equal(validateSendMessage(body).errors.length, 2);
+  }
 });
 
 test('discovery validator normalises filters and provides regex escaping', () => {
