@@ -5,10 +5,11 @@ node_modules/
 dist/
 build/
 
-# Secret local configuration (keep .env.example committed, never .env)
+# Secret local configuration
 .env
 .env.local
 .env.*.local
+!.env.example
 
 # Logs
 logs/
