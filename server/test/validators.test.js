@@ -7,6 +7,15 @@ import { parseDiscoveryQuery } from '../src/validators/discoveryValidator.js';
 
 const ID = '507f1f77bcf86cd799439011';
 
+test('profile validator rejects non-object bodies but accepts an empty object', () => {
+  for (const body of [null, 'invalid', 42, []]) {
+    const { errors } = validateProfileUpdate(body);
+    assert.deepEqual(errors, [{ field: 'body', message: 'Profile update must be an object' }]);
+  }
+
+  assert.equal(validateProfileUpdate({}).errors.length, 0);
+});
+
 test('profile validator trims text and checks lengths, enum, duplicates and levels', () => {
   const { errors, value } = validateProfileUpdate({
     headline: '  Python dev  ',
