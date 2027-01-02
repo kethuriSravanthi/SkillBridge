@@ -15,14 +15,13 @@ test('auth validators return validation errors for non-object bodies', () => {
   }
 });
 
-test('profile validator returns validation errors for non-object bodies', () => {
+test('profile validator rejects non-object bodies but accepts an empty object', () => {
   for (const body of [null, 'invalid', 42, []]) {
-    const { errors, value } = validateProfileUpdate(body);
-    assert.equal(errors.length, 0);
-    assert.equal(value.availability, 'Flexible');
-    assert.deepEqual(value.skillsOffered, []);
-    assert.deepEqual(value.skillsWanted, []);
+    const { errors } = validateProfileUpdate(body);
+    assert.deepEqual(errors, [{ field: 'body', message: 'Profile update must be an object' }]);
   }
+
+  assert.equal(validateProfileUpdate({}).errors.length, 0);
 });
 
 test('profile validator trims text and checks lengths, enum, duplicates and levels', () => {
