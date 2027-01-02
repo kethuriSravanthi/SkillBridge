@@ -228,6 +228,26 @@ See [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) for real screenshot
 
 ---
 
+## 🌐 Live Demo
+
+**Live Application:** https://skillbridge-bdai.onrender.com
+
+### Demo Credentials
+
+All accounts use the password: `demo1234`
+
+| User | Email | Password |
+|---|---|---|
+| Alice | demo_alice@example.com | demo1234 |
+| Bob | demo_bob@example.com | demo1234 |
+| Carol | demo_carol@example.com | demo1234 |
+| Dave | demo_dave@example.com | demo1234 |
+
+**Deployment:** Render  
+**Database:** MongoDB Atlas
+
+---
+
 ## Deployment
 
 See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the production setup: `Dockerfile`, `docker-compose.yml`, `render.yaml` (Render + MongoDB Atlas), and optional Vercel + Render split hosting. In `NODE_ENV=production`, Express serves `client/dist` and `/api` from one origin; for split hosting set `VITE_API_BASE_URL` on the frontend.
