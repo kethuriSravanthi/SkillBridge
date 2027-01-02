@@ -75,7 +75,6 @@ skillbridge/
 ├── DEPLOYMENT.md            # Docker, Render, Vercel guides
 ├── .env.example
 ├── .gitignore
-├── LEARNING_GUIDE.md
 └── README.md
 ```
 
@@ -213,14 +212,13 @@ npm run test:smoke
 
 It registers two temporary accounts and runs **64 phase-by-phase assertions across Phases 1–8** (health, auth, profiles, discovery, exchange requests, dashboard, messaging, integration), checks authorisation and privacy, and deletes its own test data afterwards. Set `SMOKE_API_URL=http://localhost:5000/api` to call the backend directly instead of the Vite proxy.
 
-For the in-repo automated test suite (unit validator tests + Express/MongoDB integration tests using Node's built-in `node:test`, no extra packages):
+For the in-repo automated test suite (validator unit tests, API integration tests and error-handling tests), run:
 
 ```powershell
-cd server
-npm test
+npm test --prefix server
 ```
 
-**14 tests pass** (5 validator unit tests + 9 API integration tests) and clean up their own `test_*` accounts automatically.
+**19 tests pass, 0 fail.** The suite uses Node.js's built-in `node:test` framework and verifies backend validation, API behaviour and error handling.
 
 ---
 
@@ -248,6 +246,33 @@ See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the production setup: `Dockerfile`, `
 
 ---
 
+## AI-Assisted Development Experience
+
+AI development tools were used during the development of SkillBridge for implementation assistance, code understanding, debugging and code improvements.
+
+### Tools used
+
+- **OpenCode AI:** Used extensively during the initial development of the application and implementation of its core features.
+- **Code0:** Used for project architecture review, targeted backend improvements and testing assistance.
+
+### Code0 activities
+
+1. **Architecture review:** Reviewed the existing MERN application structure and identified potential issues in backend validation, API behaviour and frontend workflows.
+2. **Request validation:** Improved handling of null, primitive and array request bodies across backend validators.
+3. **Error handling:** Improved middleware handling of malformed JSON requests to return a structured HTTP 400 response.
+4. **Profile validation:** Improved profile update validation to reject invalid request body types and protect existing profile information.
+5. **Testing and verification:** Reviewed the generated changes, resolved an issue during branch integration and independently ran the backend test suite.
+
+### Independent verification
+
+Code changes were reviewed before integration. Improvements were committed through Git branches and merged using a GitHub pull request.
+
+The final backend test suite passed all 19 tests.
+
+AI tools assisted development, but generated changes were reviewed and verified rather than accepted blindly.
+
+---
+
 ## Future improvements
 
 - Real-time messaging with Socket.IO instead of polling
@@ -258,6 +283,3 @@ See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the production setup: `Dockerfile`, `
 
 ---
 
-## Learning notes
-
-See [`LEARNING_GUIDE.md`](./LEARNING_GUIDE.md) for a beginner-friendly explanation of every phase, file, concept, command, and problem solved.
