@@ -1,10 +1,8 @@
-# Render Blueprint: https://render.com/docs/blueprint-spec
-# Create a MongoDB Atlas cluster first, then set MONGODB_URI in the Render dashboard
-# (or via render-cli) because it contains credentials.
 services:
   - type: web
     name: skillbridge
     runtime: node
+    plan: free
     rootDir: .
     buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci
     startCommand: cd server && npm start
@@ -12,8 +10,6 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 5000
       - key: CLIENT_URL
         value: https://skillbridge.onrender.com
       - key: MONGODB_URI
