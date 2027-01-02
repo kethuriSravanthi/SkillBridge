@@ -113,6 +113,25 @@ test('profile: rejects invalid data and hides email on public view', async () =>
   assert.equal(own.status, 200);
   assert.equal(own.data.data.user.skillsOffered[0].name, 'Python');
 
+  const nullUpdateResponse = await fetch(`${base}/profile/me`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${alice.token}`,
+    },
+    body: 'null',
+  });
+  const nullUpdate = { status: nullUpdateResponse.status, data: await nullUpdateResponse.json() };
+  assert.equal(nullUpdate.status, 400);
+  assert.equal(nullUpdate.data.success, false);
+
+  const afterNullUpdate = await call('GET', '/profile/me', null, alice.token);
+  assert.equal(afterNullUpdate.status, 200);
+  assert.equal(afterNullUpdate.data.data.user.headline, own.data.data.user.headline);
+  assert.equal(afterNullUpdate.data.data.user.location, own.data.data.user.location);
+  assert.deepEqual(afterNullUpdate.data.data.user.skillsOffered, own.data.data.user.skillsOffered);
+  assert.deepEqual(afterNullUpdate.data.data.user.skillsWanted, own.data.data.user.skillsWanted);
+
   const pub = await call('GET', `/profile/${alice.id}`, null, bob.token);
   assert.equal(pub.status, 200);
   assert.equal('email' in pub.data.data.user, false);
